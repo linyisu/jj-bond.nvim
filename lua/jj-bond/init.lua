@@ -8,7 +8,7 @@ local state = {
 	job_id = nil,
 }
 
----@return string
+---@return string|nil
 local function find_jj_root()
 	local bufname = vim.api.nvim_buf_get_name(0)
 	local start_dir = (bufname ~= "" and vim.fs.dirname(bufname)) or vim.uv.cwd()
@@ -16,7 +16,7 @@ local function find_jj_root()
 	if found and #found > 0 then
 		return vim.fs.dirname(found[1])
 	end
-	return vim.uv.cwd() or "."
+	return nil
 end
 
 ---@return table
@@ -88,6 +88,10 @@ function M.open()
 	end
 
 	local root = find_jj_root()
+	if not root then
+		vim.notify("jj-bond: current directory is not a .jj repository", vim.log.levels.WARN)
+		return
+	end
 	local buf = vim.api.nvim_create_buf(false, true)
 	vim.bo[buf].bufhidden = "wipe"
 	vim.bo[buf].filetype = "jj-bond"
